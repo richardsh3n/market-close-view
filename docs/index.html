@@ -1,7 +1,78 @@
-<!doctype html><html lang="zh-CN" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>MaxReturn · 公开行情</title><link rel="stylesheet" href="assets/terminal.css"><link rel="stylesheet" href="market.css"><script defer src="app.js"></script></head><body class="market-only">
-<div class="horizon-line"></div><header class="masthead"><div class="brand"><div class="brand-titles"><div class="brand-title">MAXRETURN<span class="brand-dot">.</span></div><div class="brand-sub">MARKET CLOSE</div></div></div><div class="hdr-badges"><span class="badge" id="marketBadge">等待核验</span></div><div class="hdr-right"><button type="button" class="mbtn" id="theme" aria-label="切换深浅主题">深色</button></div></header>
-<div class="ticker" aria-hidden="true"><div id="tape" class="public-tape"></div></div><main class="wrap"><div class="grid"><section class="card c12" id="cardTodayMax"><div class="tm-cover-stage"><div class="tm-cover-inner"><div class="ttl"><span class="dot"></span><span class="pane-id">01</span><span class="pane-t">A 股 ETF · 盘后行情</span><span class="sub">公开只读</span></div><div class="tm-kpi-strip">
-<div class="tm-cell tm-cell-call"><div class="tm-cell-lbl">DATA QUALITY · 双源核验</div><div class="public-figure" id="coverage">—</div><div id="status" role="status">正在核验快照</div></div>
-<div class="tm-cell tm-hero-mid"><div class="tm-cell-lbl">SESSION · 数据日期</div><div class="public-figure public-date" id="stamp">—</div><span>北京时间</span></div>
-<div class="tm-cell"><div class="tm-cell-lbl">BENCHMARK · 沪深 300 ETF</div><div class="public-figure" id="benchmark">—</div><span>510300 · 双源收盘价</span></div>
-</div></div></div><div class="tm-exec-sheet"><div class="tm-exec-card public-table"><div class="public-heading"><div><h1>双源收盘价</h1><p>腾讯与新浪 · 16 个标的</p></div><label for="filter">筛选标的<input id="filter" inputmode="numeric" placeholder="例如 510300"></label></div><table><thead><tr><th scope="col">标的</th><th scope="col">腾讯</th><th scope="col">新浪</th></tr></thead><tbody id="quotes"></tbody></table><p id="empty" hidden>没有匹配的标的。</p></div></div></section></div><footer>盘后公开行情，不包含持仓、账本或交易指令。</footer></main></body></html>
+<!DOCTYPE html>
+
+<html data-regime="unknown" data-theme="light" lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MaxReturn · 公开行情</title>
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%23062440'/%3E%3Cpath d='M7 22V10h16M7 16h11M7 22h16' fill='none' stroke='%23c8ff32' stroke-width='2.4' stroke-linecap='square'/%3E%3Ccircle cx='26' cy='22' r='2.2' fill='%23ff4d2e'/%3E%3C/svg%3E" rel="icon"/>
+
+<link href="assets/terminal.css?v=source1" rel="stylesheet"/>
+
+
+
+
+<meta content="noindex,nofollow,noarchive" name="robots"/><link href="market.css" rel="stylesheet"/><script defer="" src="app.js?v=source1"></script></head>
+<body class="market-only"><div class="horizon-line" id="horizonLine"></div><header class="masthead">
+<div class="brand">
+<div class="brand-titles">
+<div class="brand-title">MAXRETURN<span class="brand-dot">.</span></div>
+<div class="brand-sub">v2.1 · 公开行情</div>
+</div>
+</div>
+
+<div class="hdr-badges">
+
+
+
+
+<span class="badge" id="hdrFresh" title="面板与快照新鲜度">等待核验</span>
+
+</div>
+<div class="hdr-right">
+
+
+
+
+
+</div>
+</header><div class="ticker"><div class="ticker-track" id="tickerTrack"></div></div><main class="wrap"><section class="td-side"><div class="td-side-inner"><nav aria-label="行情视图" class="td-nav"><a class="td-nav-item title-jump active" href="#cardTodayMax"><span class="lb-wrap"><span class="lb">行情总览</span></span></a><a class="td-nav-item title-jump" href="#auditBlock"><span class="lb-wrap"><span class="lb">双源核验</span></span></a><a class="td-nav-item title-jump" href="#quotesBlock"><span class="lb-wrap"><span class="lb">观察标的</span></span></a><a class="td-nav-item title-jump" href="#historyBlock"><span class="lb-wrap"><span class="lb">基准走势</span></span></a></nav><div class="td-side-foot"><a class="td-side-link title-jump" href="#quotesBlock">公开行情</a><button aria-label="切换深浅主题" class="td-side-link" id="theme" type="button">切到深色</button></div></div></section><div class="grid"><div class="card c12" id="cardTodayMax">
+<!-- 顶部 RFG 钴蓝杂志封面头图（结论 + 资产 + 净值大曲线） -->
+<div class="tm-cover-stage">
+<div class="tm-cover-inner">
+<div class="ttl">
+<span class="dot"></span>
+<span class="pane-id">01</span>
+<span class="pane-t">今日行情与数据核验</span>
+<span class="sub" id="tmSub">盘口快照 · 公开只读</span>
+<div class="ttl-actions"><a class="xbtn primary title-jump" href="#quotesBlock">查看行情</a><a class="xbtn title-jump" href="#auditBlock">核验明细</a></div>
+</div>
+<div class="tm-kpi-strip">
+<div class="tm-cell tm-cell-call">
+<div class="tm-cell-lbl">CLOSE · 行情核验结论</div>
+<div class="tm-banner" id="tmBanner"><span class="tm-tag tag-preview" id="status" role="status">正在核验</span><span class="tm-banner-headline" id="tmBannerTxt">盘后行情</span><span class="tm-banner-note">腾讯与新浪核对同一交易日收盘。</span></div>
+<div class="tm-meta-strip" id="tmMetaStrip"><span class="tm-meta-item"><span class="tm-meta-k">数据日</span><span class="tm-meta-v" id="stamp">—</span></span><span class="tm-meta-item"><span class="tm-meta-k">口径</span><span class="tm-meta-v">双源收盘</span></span></div>
+</div>
+<div class="tm-cell tm-hero-mid">
+<div class="tm-cell-equity">
+<div class="tm-live-bar" id="tmLiveBar"><div class="tm-equity-k">BENCHMARK · 沪深 300 ETF</div><div class="tm-equity-v" id="benchmark">—</div><span>510300 · 当日收盘</span></div>
+</div>
+<div class="tm-cell-regime">
+<div class="tm-regime-meter" id="tmRegimeMeter"><div class="tm-cell-lbl">MARKET COVERAGE · 核验覆盖</div><span id="coverage">—</span></div>
+</div>
+</div>
+<div class="tm-cell tm-cell-spark">
+<div class="tm-nav-spark" id="historyBlock"><div class="tm-spark-hdr"><span>510300 · 近 10 个交易日</span><span class="tm-spark-cagr" id="benchmarkChange">—</span></div><svg aria-label="沪深 300 ETF 收盘走势" id="benchmarkGraph" preserveaspectratio="none" role="img" viewbox="0 0 330 112"></svg><div class="tm-spark-foot" id="historyRange">正在读取已核验历史</div></div>
+</div>
+</div>
+</div>
+</div>
+<!-- 下方纯净苹果白执行工单卡片 -->
+<div class="tm-exec-sheet">
+<div class="tm-exec-card"><div class="tm-command-grid">
+<div class="tm-delta-pane"><div class="mb-h" id="auditBlock"><span>双源行情核验</span><span class="tm-mode-switch"><span class="tm-mode-btn active">收盘</span></span></div><div class="tm-diff-box"><p style="color:var(--cyan)">同日、逐标的比对，不把上一份快照当成当天数据。</p><dl class="market-grid-lines"><div><dt>核验日期</dt><dd id="auditDate">—</dd></div><div><dt>腾讯有效报价</dt><dd id="auditTencent">—</dd></div><div><dt>新浪有效报价</dt><dd id="auditSina">—</dd></div><div><dt>双源收盘价一致</dt><dd id="auditMatch">—</dd></div></dl></div></div>
+<div class="tm-target-pane"><div class="mb-h" id="quotesBlock"><span>市场观察标的</span><label><span class="sr-only" hidden="">筛选代码或名称</span><input aria-label="筛选代码或名称" class="market-input" id="filter" placeholder="筛选代码或名称"/></label></div><div class="tm-alloc-wrap"><div class="tm-cell-lbl" style="color:var(--mut)">SOURCE COVERAGE · 行情来源</div><div aria-hidden="true" class="market-alloc"><span></span><span></span></div><small>腾讯 · 新浪</small></div><div class="market-table-scroll"><table class="market-tables"><thead><tr><th scope="col">代码 / 名称</th><th scope="col">腾讯</th><th scope="col">新浪</th></tr></thead><tbody id="quotes"></tbody></table><p hidden="" id="empty">没有匹配的标的。</p></div></div>
+</div></div>
+</div>
+</div></div><footer class="market-foot">仅展示公开收盘行情，不含持仓、账户、策略信号或交易操作。</footer></main></body>
+</html>

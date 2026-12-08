@@ -1,18 +1,40 @@
 (() => {
  const $=id=>document.getElementById(id);
  const ids='sh588200 sh562500 sh515120 sh512880 sh510500 sz159915 sh510880 sh512800 sh512400 sh513100 sh513500 sh518880 sh511010 sz162411 sh501018 sh510300'.split(' ');
- let rows=[];
- function setTheme(theme){document.documentElement.dataset.theme=theme;$('theme').textContent=theme==='light'?'深色':'浅色';}
- let theme='light';try{if(localStorage.getItem('market-theme')==='dark')theme='dark';}catch{}setTheme(theme);
- $('theme').addEventListener('click',()=>{theme=theme==='light'?'dark':'light';setTheme(theme);try{localStorage.setItem('market-theme',theme);}catch{}});
+ let rows=[], names={};
+ function theme(t){document.documentElement.dataset.theme=t;$('theme').textContent=t==='light'?'切到深色':'切到浅色';}
+ let t='light';try{if(localStorage.getItem('market-theme')==='dark')t='dark';}catch{}theme(t);
+ $('theme').addEventListener('click',()=>{t=t==='light'?'dark':'light';theme(t);try{localStorage.setItem('market-theme',t);}catch{}});
+ const label=code=>names[code.slice(2)]??'';
+ const fmt=n=>Number(n).toFixed(3);
+ const svg=(name,attrs)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e;};
+ function renderHistory(x){
+  const p=x.rows;
+  if(x.code!=='510300'||!Array.isArray(p)||p.length!==10||!p.every((r,i)=>Array.isArray(r)&&/^\d{4}-\d{2}-\d{2}$/.test(r[0])&&Number.isFinite(r[1])&&r[1]>0&&(!i||p[i-1][0]<r[0])))throw Error('bad history');
+  const chart=$('benchmarkGraph'), raw=p.map(r=>r[1]);const lo=Math.min(...raw), hi=Math.max(...raw);
+  const points=raw.map((v,i)=>[8+i*314/(p.length-1),100-(v-lo)/(hi-lo||1)*87]);chart.replaceChildren();
+  chart.append(svg('line',{x1:8,y1:68,x2:322,y2:68,class:'market-chart-grid'}));
+  chart.append(svg('polyline',{points:points.map(x=>x.join(',')).join(' '),class:'market-chart-path'}));
+  const [cx,cy]=points.at(-1);chart.append(svg('circle',{cx,cy,r:3.7,class:'market-chart-end'}));
+  const change=(raw.at(-1)/raw[0]-1)*100;
+  $('benchmarkChange').textContent=(change>=0?'+':'')+change.toFixed(2)+'%';
+  $('historyRange').textContent=p[0][0]+' 至 '+p.at(-1)[0]+' · 区间收盘价';
+ }
+ fetch('./benchmark-history.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(renderHistory).catch(()=>$('historyRange').textContent='历史收盘暂未加载');
+ fetch('./names.json').then(r=>{if(!r.ok)throw Error();return r.json();}).then(x=>{names=x;render();renderTape();}).catch(()=>{});
+ function renderTape(){
+  const t=$('tickerTrack'), group=document.createElement('span');group.className='tape-group';
+  for(const r of rows){const a=document.createElement('span');a.className='tk-item';for(const [cls,str] of [['tk-sym',r.code.slice(2)],['tk-nm',label(r.code)],['tk-px',fmt(r.tencent)]]){const z=document.createElement('span');z.className=cls;z.textContent=str;a.append(z);}group.append(a);}
+  t.replaceChildren(group,group.cloneNode(true));
+ }
 
  function render(){
   const q=$('filter').value.trim().toLowerCase();
   $('quotes').replaceChildren();
-  const shown=rows.filter(row=>row.code.includes(q));
+  const shown=rows.filter(row=>row.code.includes(q)||label(row.code).toLowerCase().includes(q));
   for(const row of shown){
    const tr=$('quotes').insertRow();
-   for(const value of [row.code.slice(2),row.tencent,row.sina]) tr.insertCell().textContent=value;
+   const a=tr.insertCell(),b=document.createElement('b');b.textContent=row.code.slice(2);a.append(b,document.createTextNode(label(row.code)));for(const p of [row.tencent,row.sina]){const c=tr.insertCell();c.className='small-price';c.textContent=fmt(p);}
   }
   $('empty').hidden=!rows.length||!!shown.length;
  }
@@ -32,15 +54,15 @@
    $('status').dataset.fresh=String(fresh);
    $('status').textContent=fresh?'双源通过 · 16/16':'未更新 · 显示上次核验快照';
    $('stamp').textContent=s.session;
-   $('coverage').textContent='16 / 16';
-   $('benchmark').textContent=map.get('sh510300').tencent.toFixed(3);
-   $('marketBadge').textContent=fresh?'双源已核验':'未更新 · '+s.session;
-   $('marketBadge').classList.toggle('ok',fresh);$('marketBadge').classList.toggle('warn',!fresh);
-   $('tape').replaceChildren();
-   for(const code of ids){const label=document.createElement('span');label.textContent=code.slice(2)+' ';const price=document.createElement('b');price.textContent=map.get(code).tencent.toFixed(3);label.append(price);$('tape').append(label);}
+   $('tmBannerTxt').textContent=fresh?'16 个标的已核验':'显示上次核验行情';
+   $('hdrFresh').textContent=s.session+(fresh?' · 完整':' · 未更新');$('hdrFresh').classList.toggle('ok',fresh);$('hdrFresh').classList.toggle('warn',!fresh);
+   $('benchmark').textContent=fmt(map.get('sh510300').tencent);
+   $('coverage').textContent='16 / 16 标的';
+   $('auditDate').textContent=s.session;
+   for(const k of ['auditTencent','auditSina','auditMatch'])$(''+k).textContent='16 / 16';
 
-   rows=ids.map(code=>map.get(code));render();
-  }catch{$('marketBadge').textContent='行情未更新';$('marketBadge').classList.remove('ok');$('marketBadge').classList.add('warn');$('status').dataset.fresh='false';$('status').textContent='未更新 · 无法读取有效快照';}
+   rows=ids.map(code=>map.get(code));render();renderTape();
+  }catch{$('hdrFresh').textContent='未更新';$('hdrFresh').classList.add('warn');$('status').dataset.fresh='false';$('status').textContent='未更新 · 无法读取有效快照';}
  }
  refresh();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
