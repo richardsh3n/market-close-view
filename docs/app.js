@@ -2,6 +2,10 @@
  const $=id=>document.getElementById(id);
  const ids='sh588200 sh562500 sh515120 sh512880 sh510500 sz159915 sh510880 sh512800 sh512400 sh513100 sh513500 sh518880 sh511010 sz162411 sh501018 sh510300'.split(' ');
  let rows=[];
+ function setTheme(theme){document.documentElement.dataset.theme=theme;$('theme').textContent=theme==='light'?'深色':'浅色';}
+ let theme='light';try{if(localStorage.getItem('market-theme')==='dark')theme='dark';}catch{}setTheme(theme);
+ $('theme').addEventListener('click',()=>{theme=theme==='light'?'dark':'light';setTheme(theme);try{localStorage.setItem('market-theme',theme);}catch{}});
+
  function render(){
   const q=$('filter').value.trim().toLowerCase();
   $('quotes').replaceChildren();
@@ -27,9 +31,16 @@
    const fresh=expected===s.session&&day<='2026-12-18';
    $('status').dataset.fresh=String(fresh);
    $('status').textContent=fresh?'双源通过 · 16/16':'未更新 · 显示上次核验快照';
-   $('stamp').textContent='收盘日期 '+s.session+' · 北京时间';
+   $('stamp').textContent=s.session;
+   $('coverage').textContent='16 / 16';
+   $('benchmark').textContent=map.get('sh510300').tencent.toFixed(3);
+   $('marketBadge').textContent=fresh?'双源已核验':'未更新 · '+s.session;
+   $('marketBadge').classList.toggle('ok',fresh);$('marketBadge').classList.toggle('warn',!fresh);
+   $('tape').replaceChildren();
+   for(const code of ids){const label=document.createElement('span');label.textContent=code.slice(2)+' ';const price=document.createElement('b');price.textContent=map.get(code).tencent.toFixed(3);label.append(price);$('tape').append(label);}
+
    rows=ids.map(code=>map.get(code));render();
-  }catch{$('status').dataset.fresh='false';$('status').textContent='未更新 · 无法读取有效快照';}
+  }catch{$('marketBadge').textContent='行情未更新';$('marketBadge').classList.remove('ok');$('marketBadge').classList.add('warn');$('status').dataset.fresh='false';$('status').textContent='未更新 · 无法读取有效快照';}
  }
  refresh();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
